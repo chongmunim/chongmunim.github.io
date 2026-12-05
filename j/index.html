@@ -40,11 +40,14 @@ import { getFirestore, doc, getDoc } from "https://www.gstatic.com/firebasejs/13
 const id = new URLSearchParams(location.search).get("m") || "";
 const PKG = "kr.chongmunim.chongmu_app";
 const store = "https://play.google.com/store/apps/details?id=" + PKG + "&referrer=" + encodeURIComponent("moim=" + id);
-const intent = "intent://join?m=" + encodeURIComponent(id) + "#Intent;scheme=chongmunim;package=" + PKG + ";S.browser_fallback_url=" + encodeURIComponent(store) + ";end";
+const qs = new URLSearchParams(location.search);
+const special = qs.get("a") || qs.get("t");
+const intent = "intent://join?" + qs.toString() + "#Intent;scheme=chongmunim;package=" + PKG + ";S.browser_fallback_url=" + encodeURIComponent(store) + ";end";
 const android = /Android/i.test(navigator.userAgent);
 const $ = (x) => document.getElementById(x);
 $("app").href = android ? intent : store;
 if (!android) $("app").textContent = "📱 안드로이드 앱 받기";
+if (special) { $("app").textContent = android ? "📱 앱에서 열기 (구글 로그인)" : "📱 안드로이드 휴대폰에서 이 링크를 열어 주세요"; }
 if (android && id && !sessionStorage.getItem("tried")) { sessionStorage.setItem("tried", "1"); location.href = intent; }
 const won = (n) => (+n || 0).toLocaleString("ko-KR") + "원";
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
