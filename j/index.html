@@ -51,9 +51,6 @@ if (special) { $("app").textContent = android ? "📱 앱에서 열기 (구글 �
 if (android && id && !sessionStorage.getItem("tried")) { sessionStorage.setItem("tried", "1"); location.href = intent; }
 const won = (n) => (+n || 0).toLocaleString("ko-KR") + "원";
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-const ym = (d) => d.getFullYear() * 12 + d.getMonth();
-const ymS = (s) => { const p = String(s).split("-"); return +p[0] * 12 + (+p[1] - 1); };
-function dueEnd() { const t = new Date(), d = new Date(t.getFullYear(), t.getMonth(), 1); let s = 0; while (true) { if (d.getDay() === 6 && ++s === 2) break; d.setDate(d.getDate() + 1); } return t.getDate() >= d.getDate() ? ym(t) : ym(t) - 1; }
 const card = (t, h) => '<div class="c"><h2>' + t + "</h2>" + h + "</div>";
 async function main() {
 if (!id) { $("sub").textContent = "초대 링크가 올바르지 않습니다. 총무님께 링크를 다시 받아 주세요."; return; }
@@ -70,12 +67,7 @@ const M = L.members || [], R = L.records || [];
 let h = "";
 if (L.notice && L.notice.text) h += card("공지", "<pre>" + esc(L.notice.text) + "</pre>");
 if (L.event) { const rs = L.event.rsvp || {}; const y = M.filter((m) => rs[m.id] === "yes"); h += card("다음 모임 · " + esc(L.event.date) + " " + esc(L.event.time || ""), '<div class="s">' + esc(L.event.place || "") + "</div><div>참석 " + y.length + "명</div>" + y.map((m) => '<span class="chip">' + esc(m.name) + "</span>").join("")); }
-if (L.base) {
-const b = ymS(L.base), e = dueEnd();
-const owe = (m) => { let o = +m.owe0 || 0; if (!m.exempt) o += Math.max(0, e - b) * (+L.fee || 0); R.forEach((r) => { if (r.kind === "in" && r.mid === m.id && ymS(r.date) > b) o -= +r.amt || 0; }); return o; };
-const list = M.map((m) => [m, owe(m)]).filter((x) => x[1] > 0).sort((a, c) => c[1] - a[1]);
-h += card("미납 회비 · " + ((e % 12) + 1) + "월분까지", list.length ? list.map((x) => '<div class="r"><span>' + esc(x[0].name) + '</span><span class="a w2">' + won(x[1]) + "</span></div>").join("") : '<div class="s">미납 회비가 없습니다. 모두 고맙습니다!</div>');
-}
+h += card("내 회비", '<div class="s">다른 회원의 미납은 보이지 않습니다. 앱에서 "나는 누구"를 확인하면 내 회비만 따로 볼 수 있어요.</div>');
 const tin = R.filter((r) => r.kind !== "out").reduce((s, r) => s + (+r.amt || 0), 0), tout = R.filter((r) => r.kind === "out").reduce((s, r) => s + (+r.amt || 0), 0);
 h += card("회비 잔액", '<div class="r"><span>총 입금</span><span class="a">' + won(tin) + '</span></div><div class="r"><span>지출</span><span class="a w2">-' + won(tout) + '</span></div><div class="r"><span>현재 잔액</span><span class="a" style="color:#0F6F68">' + won(tin - tout) + "</span></div>");
 const nm = (mid) => (M.find((m) => m.id === mid) || {}).name || "";
